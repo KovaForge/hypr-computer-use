@@ -1,3 +1,7 @@
+> [!IMPORTANT]
+> **This repository is retired and read-only.** Active development continues in [KovaForge/computer-use](https://github.com/KovaForge/computer-use), in the folder [`libs/hypr-computer`](https://github.com/KovaForge/computer-use/tree/main/libs/hypr-computer), with the full history.
+> The original project is [malik-na/hypr-computer](https://github.com/malik-na/hypr-computer).
+
 # hypr-computer
 
 [![CI](https://github.com/malik-na/hypr-computer/actions/workflows/ci.yml/badge.svg)](https://github.com/malik-na/hypr-computer/actions/workflows/ci.yml)
