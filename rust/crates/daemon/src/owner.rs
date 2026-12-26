@@ -331,7 +331,6 @@ struct Opened {
     log: SessionLog,
 }
 
-/// What `admit_call` tells a call that arrives while the screen starts. A
 /// Lets one session's tool calls through, as its lifecycle and the user's
 /// limits allow, and logs them. The session behind it starts
 /// with the first call that needs a screen, not with the connection.
