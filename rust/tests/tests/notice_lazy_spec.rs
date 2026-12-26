@@ -11,7 +11,7 @@ mod spec29;
 mod support;
 
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use serde_json::json;
 use spec29::{Service, World};
@@ -79,4 +79,42 @@ fn the_first_tool_call_starts_the_session_and_its_notice_and_the_end_shows_done(
     alpha.exit();
     let done = world.wait_for_replacement_of(id);
     assert!(done.text().to_lowercase().contains("done"), "{done:?}");
+}
+
+#[test]
+fn a_stopped_agents_first_call_is_told_so_without_waiting_for_its_screen() {
+    let world = World::start(Service::Up);
+    world.user_runs(&["stop"]);
+    let mut alpha = world.idle_agent("alpha");
+    let asked = Instant::now();
+    let answer = alpha
+        .shim
+        .request("tools/call", json!({"name": "screenshot", "arguments": {}}));
+    assert!(
+        answer.to_string().contains("Stopped by the user"),
+        "{answer}"
+    );
+    assert!(
+        asked.elapsed() < Duration::from_secs(1),
+        "the refusal waited: {:?}",
+        asked.elapsed()
+    );
+}
+
+#[test]
+fn release_screen_with_no_session_opens_none() {
+    let world = World::start(Service::Up);
+    let mut probe = world.idle_agent("probe");
+    let answer = probe.shim.request(
+        "tools/call",
+        json!({"name": "release_screen", "arguments": {}}),
+    );
+    assert!(
+        answer.get("error").is_none() && answer["result"]["isError"] != json!(true),
+        "{answer}"
+    );
+    probe.exit();
+    thread::sleep(Duration::from_secs(1));
+    assert!(!world.daemon.log().contains("started"));
+    assert!(world.notifications().notifies().is_empty());
 }
